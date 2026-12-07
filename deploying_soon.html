@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Delta Force - Deploying Soon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@600;700;800&family=Teko:wght@600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      width: 1920px;
+      height: 1080px;
+      background: #030604;
+      overflow: hidden;
+      font-family: 'Rajdhani', sans-serif;
+      position: relative;
+      color: #e2e8f0;
+      user-select: none;
+    }
+
+    /* BACKGROUND RADAR CANVAS */
+    #radarCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 1;
+    }
+
+    /* VIGNETTE & SCANLINES */
+    .crt-overlay {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: 
+        radial-gradient(circle at center, transparent 40%, rgba(0, 5, 2, 0.85) 100%),
+        repeating-linear-gradient(0deg, rgba(0, 255, 102, 0.015) 0px, rgba(0, 255, 102, 0.015) 1px, transparent 1px, transparent 3px);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* TOP HUD STATUS BAR */
+    .top-hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 50px;
+      border-bottom: 2px solid rgba(0, 255, 102, 0.3);
+      background: linear-gradient(180deg, rgba(6, 18, 10, 0.9) 0%, transparent 100%);
+      z-index: 10;
+    }
+
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .delta-crest {
+      width: 32px;
+      height: 32px;
+      fill: #00ff66;
+      filter: drop-shadow(0 0 8px #00ff66);
+    }
+
+    .top-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+    .top-title span { color: #00ff66; }
+
+    .top-telemetry {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      color: rgba(0, 255, 102, 0.8);
+      letter-spacing: 2px;
+      display: flex;
+      gap: 25px;
+    }
+
+    .live-clock-box {
+      font-family: 'Orbitron', monospace;
+      font-size: 16px;
+      font-weight: 800;
+      color: #00ff66;
+      letter-spacing: 2px;
+      background: rgba(0, 255, 102, 0.1);
+      border: 1px solid #00ff66;
+      padding: 4px 14px;
+      border-radius: 4px;
+      box-shadow: 0 0 12px rgba(0, 255, 102, 0.3);
+    }
+
+    /* ========================================================
+       CENTER HERO: DEPLOYING SOON & TACTICAL ROTATING COMPASS
+       ======================================================== */
+    .center-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      text-align: center;
+    }
+
+    /* ROTATING TACTICAL COMPASS BEHIND TEXT */
+    .tactical-compass-ring {
+      position: absolute;
+      width: 650px;
+      height: 650px;
+      border: 1px dashed rgba(0, 255, 102, 0.25);
+      border-radius: 50%;
+      animation: rotateRing 30s linear infinite;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .tactical-compass-inner {
+      position: absolute;
+      width: 540px;
+      height: 540px;
+      border: 2px solid rgba(0, 255, 102, 0.15);
+      border-top-color: #00ff66;
+      border-bottom-color: #00ff66;
+      border-radius: 50%;
+      animation: rotateRingRev 18s linear infinite;
+      box-shadow: 0 0 25px rgba(0, 255, 102, 0.15);
+    }
+    @keyframes rotateRing {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes rotateRingRev {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    /* TACTICAL MISSION BADGE */
+    .mission-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 255, 102, 0.12);
+      border: 1px solid #00ff66;
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: #00ff66;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      box-shadow: 0 0 15px rgba(0, 255, 102, 0.35);
+      margin-bottom: 20px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: #00ff66;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #00ff66;
+      animation: dotBlink 1.4s infinite;
+    }
+    @keyframes dotBlink {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.3; }
+    }
+
+    /* MAIN TITLE: DEPLOYING SOON */
+    .deploying-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 92px;
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 
+        0 0 20px rgba(0, 255, 102, 0.8),
+        0 0 45px rgba(0, 255, 102, 0.4),
+        0 0 80px rgba(0, 255, 102, 0.2);
+      position: relative;
+    }
+
+    .deploying-title::after {
+      content: "DEPLOYING SOON";
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      color: #00ff66;
+      z-index: -1;
+      opacity: 0.7;
+      animation: cyberGlitch 3.5s infinite;
+    }
+    @keyframes cyberGlitch {
+      0%, 92%, 100% { transform: translate(0, 0); opacity: 0; }
+      93% { transform: translate(-3px, 2px); opacity: 0.8; filter: hue-rotate(90deg); }
+      95% { transform: translate(3px, -2px); opacity: 0.9; }
+      97% { transform: translate(-2px, -1px); opacity: 0.6; }
+    }
+
+    .operator-callout {
+      font-family: 'Teko', sans-serif;
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      margin-top: 15px;
+    }
+    .operator-callout span {
+      color: #00ff66;
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(0, 255, 102, 0.6);
+    }
+
+    /* PROGRESS BAR & STATUS TICKER */
+    .progress-wrapper {
+      width: 580px;
+      margin-top: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .progress-bar-outer {
+      width: 100%;
+      height: 10px;
+      background: rgba(14, 30, 19, 0.9);
+      border: 1px solid rgba(0, 255, 102, 0.5);
+      border-radius: 4px;
+      padding: 2px;
+      box-shadow: 0 0 15px rgba(0, 255, 102, 0.25);
+    }
+
+    .progress-bar-inner {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #059669 0%, #00ff66 100%);
+      border-radius: 2px;
+      box-shadow: 0 0 12px #00ff66;
+      animation: loadProgress 12s cubic-bezier(0.1, 0.6, 0.2, 1) infinite;
+    }
+    @keyframes loadProgress {
+      0% { width: 4%; }
+      30% { width: 45%; }
+      60% { width: 78%; }
+      90% { width: 94%; }
+      100% { width: 100%; }
+    }
+
+    .status-ticker-text {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 14px;
+      letter-spacing: 2px;
+      color: #86efac;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ========================================================
+       BOTTOM SOCIAL MEDIA HUD TICKER
+       ======================================================== */
+    .bottom-hud {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 60px;
+      border-top: 2px solid rgba(0, 255, 102, 0.4);
+      background: linear-gradient(0deg, rgba(6, 18, 10, 0.95) 0%, rgba(3, 8, 5, 0.8) 100%);
+      box-shadow: 0 -10px 30px rgba(0, 255, 102, 0.2);
+      z-index: 10;
+    }
+
+    .hud-socials-group {
+      display: flex;
+      align-items: center;
+      gap: 35px;
+    }
+
+    .social-badge-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(16, 40, 22, 0.7);
+      border: 1px solid rgba(0, 255, 102, 0.4);
+      border-left: 3px solid #00ff66;
+      padding: 8px 18px;
+      border-radius: 4px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .social-badge-item svg {
+      width: 22px;
+      height: 22px;
+      fill: #00ff66;
+    }
+
+    .badge-text-col {
+      display: flex;
+      flex-direction: column;
+    }
+    .badge-platform {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 9px;
+      font-weight: 800;
+      color: #00ff66;
+      letter-spacing: 1.5px;
+    }
+    .badge-user {
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+    }
+
+    .bottom-watermark {
+      font-family: 'Orbitron', monospace;
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: rgba(0, 255, 102, 0.6);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BACKGROUND RADAR EFFECT -->
+  <canvas id="radarCanvas"></canvas>
+  <div class="crt-overlay"></div>
+
+  <!-- TOP HUD -->
+  <div class="top-hud">
+    <div class="top-brand">
+      <svg class="delta-crest" viewBox="0 0 24 24">
+        <path d="M12 2L1 7v6c0 5.55 4.67 10.74 11 12 6.33-1.26 11-6.45 11-12V7l-11-5zm0 3.19l8 3.64v4.17c0 4.14-3.32 8.04-8 9.35-4.68-1.31-8-5.21-8-9.35V8.83l8-3.64zM12 9a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"/>
+      </svg>
+      <div class="top-title">DELTA FORCE // <span>HAWK OPS</span></div>
+    </div>
+
+    <div class="top-telemetry">
+      <div>SAT_LINK: <span>ONLINE</span></div>
+      <div>ENCRYPTION: <span>AES-256</span></div>
+      <div>FPS: <span>60.00</span></div>
+    </div>
+
+    <div class="live-clock-box" id="liveClock">00:00:00</div>
+  </div>
+
+  <!-- CENTER HERO: DEPLOYING SOON -->
+  <div class="center-container">
+    
+    <!-- ROTATING RADAR RINGS -->
+    <div class="tactical-compass-ring"></div>
+    <div class="tactical-compass-inner"></div>
+
+    <div class="mission-status-pill">
+      <div class="pulse-dot"></div>
+      <span>MISSION BRIEFING IN PROGRESS</span>
+    </div>
+
+    <div class="deploying-title">DEPLOYING SOON</div>
+
+    <div class="operator-callout">
+      OPERATOR : <span>VENGENZIY</span> &nbsp;|&nbsp; SQUAD CALL : <span>ALPHA-1</span>
+    </div>
+
+    <div class="progress-wrapper">
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner"></div>
+      </div>
+      <div class="status-ticker-text">
+        <span id="cycleMsg">CALIBRATING TACTICAL VISOR...</span>
+        <span>STAND BY</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM SOCIAL MEDIA HUD -->
+  <div class="bottom-hud">
+    <div class="hud-socials-group">
+      
+      <!-- TIKTOK -->
+      <div class="social-badge-item">
+        <svg viewBox="0 0 24 24">
+          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.85.12V9.4a6.33 6.33 0 0 0-.85-.06 6.34 6.34 0 1 0 6.34 6.33V9.22a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.65z"/>
+        </svg>
+        <div class="badge-text-col">
+          <span class="badge-platform">TIKTOK</span>
+          <span class="badge-user">@kul_catz</span>
+        </div>
+      </div>
+
+      <!-- YOUTUBE -->
+      <div class="social-badge-item">
+        <svg viewBox="0 0 24 24">
+          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/>
+        </svg>
+        <div class="badge-text-col">
+          <span class="badge-platform">YOUTUBE</span>
+          <span class="badge-user">Vengenziy</span>
+        </div>
+      </div>
+
+      <!-- SAWERIA -->
+      <div class="social-badge-item">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5zm-1 6h2v6h-2V8zm1 10a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/>
+        </svg>
+        <div class="badge-text-col">
+          <span class="badge-platform">SUPPORT VIA SAWERIA</span>
+          <span class="badge-user">SCAN QR ON STREAM</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="bottom-watermark">
+      // DELTA FORCE COMBAT SIMULATION &bull; LIVE FEED
+    </div>
+  </div>
+
+  <!-- SCRIPT: RADAR PARTICLES, CLOCK & CYCLING TEXT -->
+  <script>
+    // 1. LIVE DIGITAL CLOCK
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('liveClock').textContent = `${h}:${m}:${s}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // 2. CYCLING TELEMETRY MESSAGES
+    const messages = [
+      "CALIBRATING TACTICAL VISOR...",
+      "SYNCING SATELLITE COMMS (SAT_04)...",
+      "ESTABLISHING SQUAD FREQUENCY...",
+      "SECURING HIGH-THREAT PERIMETER...",
+      "ARMING PRIMARY WEAPON SYSTEMS...",
+      "FINAL PROTOCOL VERIFICATION..."
+    ];
+    let msgIndex = 0;
+    setInterval(() => {
+      msgIndex = (msgIndex + 1) % messages.length;
+      document.getElementById('cycleMsg').textContent = messages[msgIndex];
+    }, 2400);
+
+    // 3. RADAR & GRID CANVAS ANIMATION
+    const canvas = document.getElementById('radarCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = 1920;
+    canvas.height = 1080;
+
+    let sweepAngle = 0;
+    const centerX = 1920 / 2;
+    const centerY = 1080 / 2;
+    const radarRadius = 450;
+
+    // Tactical Target Dots
+    const targets = [
+      { r: 180, a: 0.8, size: 4 },
+      { r: 280, a: 2.1, size: 5 },
+      { r: 350, a: 4.2, size: 3 },
+      { r: 120, a: 5.1, size: 4 },
+      { r: 390, a: 3.4, size: 5 }
+    ];
+
+    function drawRadar() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw Grid Lines
+      ctx.strokeStyle = "rgba(0, 255, 102, 0.04)";
+      ctx.lineWidth = 1;
+      const gridSize = 80;
+      for (let x = 0; x < canvas.width; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      // Draw Concentric Radar Rings
+      ctx.strokeStyle = "rgba(0, 255, 102, 0.12)";
+      ctx.lineWidth = 1.5;
+      for (let r = 100; r <= radarRadius; r += 100) {
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Draw Radar Sweep Beam
+      sweepAngle += 0.02;
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.rotate(sweepAngle);
+
+      const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, radarRadius);
+      grad.addColorStop(0, "rgba(0, 255, 102, 0.35)");
+      grad.addColorStop(1, "rgba(0, 255, 102, 0)");
+
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, radarRadius, 0, 0.45);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Sharp Leading Edge Line
+      ctx.strokeStyle = "rgba(0, 255, 102, 0.85)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(radarRadius, 0);
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Draw Targets
+      targets.forEach(t => {
+        const tx = centerX + Math.cos(t.a) * t.r;
+        const ty = centerY + Math.sin(t.a) * t.r;
+        ctx.fillStyle = "#00ff66";
+        ctx.shadowColor = "#00ff66";
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(tx, ty, t.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      requestAnimationFrame(drawRadar);
+    }
+    drawRadar();
+  </script>
+</body>
+</html>
+
