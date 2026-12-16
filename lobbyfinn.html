@@ -204,7 +204,7 @@ body.paused .d.on i{animation-play-state:paused}
 <script>
 (function(){
   /* durasi tiap scene (detik): lobby, drop zone, tip/chat, dukungan */
-  var DUR=[9,10,8,11], ZONES=['POCHINKI','SCHOOL','GEORGOPOL','ROZHOK','YASNAYA','MILITARY BASE','MYLTA','NOVOREPNOYE','SOSNOVKA','ZHARKI','KAMESHKI','PRIMORSK'];
+  var DUR=[9,10,8,8], ZONES=['POCHINKI','SCHOOL','GEORGOPOL','ROZHOK','YASNAYA','MILITARY BASE','MYLTA','NOVOREPNOYE','SOSNOVKA','ZHARKI','KAMESHKI','PRIMORSK'];
   var CARDS=[['TIP LOBBY','Cek sensitivitas dan suara headset sebelum match mulai.'],['TANYA CHAT','Ketik di chat: kamu nonton dari kota mana?'],['TIP LOBBY','Isi botol minum dulu. Match bisa panjang.'],['TANYA CHAT','Ketik di chat: senjata favoritmu apa?'],['TIP LOBBY','Mau main aman? Landing di bangunan kecil dulu.'],['TANYA CHAT','Ketik di chat: kita drop di mana hari ini?']];
   var LINES=['Halo, selamat datang!','Siap drop!','Jangan lupa follow ya','Ketik sesuatu di chat dong','TAP TAP layar juga dong'];
   var $=function(i){return document.getElementById(i)}, stage=$('stage'), hero=$('hero'), heroW=$('heroW'), heroT=$('heroT'), heroC=$('heroC'), bub=$('bub'), ready=false, active=heroW, qr=$('qrcard'), dots=$('dots'), zone=$('zone'), zafter=$('zafter');
