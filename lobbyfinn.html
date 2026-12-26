@@ -134,6 +134,23 @@ body.paused .d.on i{animation-play-state:paused}
 .q{position:absolute;font-family:var(--stencil);color:var(--amber);font-size:64px;line-height:1;opacity:0;text-shadow:0 4px 0 rgba(0,0,0,.55);pointer-events:none}
 .alt.show .q{animation:qf 2.4s ease-in-out infinite}
 @keyframes qf{0%{opacity:0;transform:translateY(14px) scale(.7) rotate(-8deg)}25%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-22px) scale(1.05) rotate(8deg)}}
+.req-badge{
+  position:absolute;left:850px;bottom:54px;z-index:6;
+  display:flex;align-items:center;gap:12px;
+  padding:10px 20px;border-radius:12px;
+  border:2px solid rgba(245,164,0,.45);
+  border-bottom:4px solid var(--orange);
+  background:rgba(20,18,13,.88);
+  box-shadow:0 6px 24px rgba(0,0,0,.45);
+  font-size:21px;font-weight:700;letter-spacing:.8px;color:var(--bone);
+  white-space:nowrap
+}
+.req-badge b{color:var(--amber)}
+.req-badge i{
+  font-style:normal;display:inline-block;
+  animation:reqpulse 1.8s ease-in-out infinite
+}
+@keyframes reqpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
 </style>
 </head>
 <body>
@@ -199,6 +216,7 @@ body.paused .d.on i{animation-play-state:paused}
       <div class="si"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div><div class="tx"><small>DUKUNG LIVE</small><strong>Tap Tap Layar</strong></div></div>
     </div>
     <div class="dots" id="dots"></div>
+   <div class="req-badge"><i>🎵</i> <b>REQUEST LAGU?</b> Tulis judul di chat!</div>
   </div>
 </div>
 <script>
